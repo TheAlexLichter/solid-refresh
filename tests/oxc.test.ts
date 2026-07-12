@@ -45,6 +45,19 @@ describe('OXC transform', () => {
     expect(reloaded).toContain('import.meta.hot.accept');
   });
 
+  it('only reads refresh directives from comments', () => {
+    const result = transformSolidRefresh(
+      `
+        const text = '@refresh skip';
+        export function App() { return text; }
+      `,
+      '/src/Strings.tsx',
+    ).code;
+
+    expect(result).toContain('$$component');
+    expect(result).toContain('import.meta.hot.accept');
+  });
+
   it('excludes nested callback parameters from granular dependencies', () => {
     const result = transformSolidRefresh(
       `

@@ -1,7 +1,11 @@
 import type * as babel from '@babel/core';
 import * as t from '@babel/types';
-import path from 'path';
-import { isComponentishName } from './core/checks';
+import {
+  createRefreshLocation,
+  createRefreshSignature,
+  hasRefreshDirective,
+  isRefreshComponent,
+} from '../shared/refresh';
 import {
   IMPORT_COMPONENT,
   IMPORT_CONTEXT,
@@ -20,18 +24,10 @@ import { registerImportSpecifiers } from './core/register-import-specifiers';
 import { transformJSX } from './core/transform-jsx';
 import type { Options, StateContext } from './core/types';
 import { unwrapNode } from './core/unwrap';
-import { xxHash32 } from './core/xxhash32';
-
-const CWD = process.cwd();
-
-function getFile(filename: string) {
-  return path.relative(CWD, filename);
-}
 
 function createSignatureValue(node: t.Node): string {
   const code = generateCode(node);
-  const result = xxHash32(code).toString(16);
-  return result;
+  return createRefreshSignature(code);
 }
 
 function captureIdentifiers(state: StateContext, path: babel.NodePath) {
@@ -112,12 +108,15 @@ function wrapComponent(
     );
     const properties: t.ObjectProperty[] = [];
     if (state.filename && original.loc) {
-      const filePath = getFile(state.filename);
       properties.push(
         t.objectProperty(
           t.identifier('location'),
           t.stringLiteral(
-            `${filePath}:${original.loc.start.line}:${original.loc.start.column}`,
+            createRefreshLocation(
+              state.filename,
+              original.loc.start.line,
+              original.loc.start.column,
+            ),
           ),
         ),
       );
@@ -176,9 +175,6 @@ function wrapContext(
   return context;
 }
 
-const SKIP_PATTERN = /^\s*@refresh skip\s*$/;
-const RELOAD_PATTERN = /^\s*@refresh reload\s*$/;
-
 function setupProgram(
   state: StateContext,
   path: babel.NodePath<t.Program>,
@@ -187,17 +183,13 @@ function setupProgram(
   let shouldSkip = false;
   let isDone = false;
   if (comments) {
-    for (const { value: comment } of comments) {
-      if (SKIP_PATTERN.test(comment)) {
-        isDone = true;
-        shouldSkip = true;
-        break;
-      }
-      if (RELOAD_PATTERN.test(comment)) {
-        isDone = true;
-        path.pushContainer('body', getHMRDeclineCall(state, path));
-        break;
-      }
+    const values = comments.map(comment => comment.value);
+    if (hasRefreshDirective(values, 'skip')) {
+      isDone = true;
+      shouldSkip = true;
+    } else if (hasRefreshDirective(values, 'reload')) {
+      isDone = true;
+      path.pushContainer('body', getHMRDeclineCall(state, path));
     }
   }
 
@@ -229,19 +221,10 @@ function transformVariableDeclarator(
   if (!(init && t.isIdentifier(identifier))) {
     return;
   }
-  if (isComponentishName(identifier.name)) {
-    const trueFuncExpr = unwrapNode(init, isValidFunction);
-    // Check for valid FunctionExpression or ArrowFunctionExpression
-    if (
-      trueFuncExpr &&
-      // Must not be async or generator
-      !(trueFuncExpr.async || trueFuncExpr.generator) &&
-      // Might be component-like, but the only valid components
-      // have zero or one parameter
-      trueFuncExpr.params.length < 2
-    ) {
-      path.node.init = wrapComponent(state, path, identifier, trueFuncExpr);
-    }
+  const trueFuncExpr = unwrapNode(init, isValidFunction);
+  // Check for valid FunctionExpression or ArrowFunctionExpression
+  if (trueFuncExpr && isRefreshComponent(identifier.name, trueFuncExpr)) {
+    path.node.init = wrapComponent(state, path, identifier, trueFuncExpr);
   }
   // For `createContext` calls
   const trueCallExpr = unwrapNode(init, t.isCallExpression);
@@ -265,11 +248,7 @@ function transformFunctionDeclaration(
       // Check if the declaration has an identifier, and then check
       decl.id &&
       // if the name is component-ish
-      isComponentishName(decl.id.name) &&
-      !(decl.generator || decl.async) &&
-      // Might be component-like, but the only valid components
-      // have zero or one parameter
-      decl.params.length < 2
+      isRefreshComponent(decl.id.name, decl)
     ) {
       path.scope.registerDeclaration(
         path.replaceWith(
@@ -303,11 +282,7 @@ function bubbleFunctionDeclaration(
       // Check if the declaration has an identifier, and then check
       decl.id &&
       // if the name is component-ish
-      isComponentishName(decl.id.name) &&
-      !(decl.generator || decl.async) &&
-      // Might be component-like, but the only valid components
-      // have zero or one parameter
-      decl.params.length < 2
+      isRefreshComponent(decl.id.name, decl)
     ) {
       if (path.parentPath.isExportNamedDeclaration()) {
         path.parentPath.replaceWith(

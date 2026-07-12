@@ -1,23 +1,24 @@
 import MagicString from 'magic-string';
 import { parseSync, visitorKeys } from 'oxc-parser';
-import { isAbsolute, relative } from 'node:path';
-import { xxHash32 } from '../babel/core/xxhash32';
+import {
+  createRefreshLocation,
+  createRefreshSignature,
+  hasRefreshDirective,
+  isRefreshComponent,
+} from '../shared/refresh';
 
 export interface RefreshTransformOptions {
   runtime?: string;
+  granular?: boolean;
 }
 
-function isRefreshComponent(name: string, node: any): boolean {
-  return (
-    /^[A-Z]/.test(name) &&
-    !node.async &&
-    !node.generator &&
-    (node.params?.length ?? 0) < 2
-  );
-}
-
-function signature(value: string): string {
-  return xxHash32(value).toString(16);
+function parserLanguage(id: string): 'js' | 'jsx' | 'ts' | 'tsx' {
+  const extension = id.replace(/\?.*$/, '').match(/\.([cm]?[jt]sx?)$/i)?.[1];
+  if (!extension) return 'js';
+  if (extension.toLowerCase().endsWith('tsx')) return 'tsx';
+  if (extension.toLowerCase().endsWith('jsx')) return 'jsx';
+  if (extension.toLowerCase().endsWith('ts')) return 'ts';
+  return 'js';
 }
 
 function dependenciesOf(node: any): string[] {
@@ -178,39 +179,28 @@ export function transformSolidRefresh(
   options: RefreshTransformOptions = {},
 ) {
   const runtime = options.runtime || 'solid-refresh';
-  const lang = /\.[mc]?tsx?$/i.test(id)
-    ? /\.[mc]?tsx$/i.test(id)
-      ? 'tsx'
-      : 'ts'
-    : /\.[mc]?jsx$/i.test(id)
-      ? 'jsx'
-      : 'js';
-  const parsed = parseSync(id, code, { lang, sourceType: 'module' });
+  const parsed = parseSync(id, code, {
+    lang: parserLanguage(id),
+    sourceType: 'module',
+  });
   const magic = new MagicString(code);
-  if (/@refresh\s+skip/.test(code)) {
-    return {
-      code,
-      map: magic.generateMap({ hires: true, source: id, includeContent: true }),
-    };
-  }
-  if (parsed.errors.length) {
-    return {
-      code,
-      map: magic.generateMap({ hires: true, source: id, includeContent: true }),
-    };
+  const result = (output = code) => ({
+    code: output,
+    map: magic.generateMap({ hires: true, source: id, includeContent: true }),
+  });
+  const comments = parsed.comments.map(comment => comment.value);
+  if (hasRefreshDirective(comments, 'skip') || parsed.errors.length) {
+    return result();
   }
 
-  if (/@refresh\s+reload/.test(code)) {
+  if (hasRefreshDirective(comments, 'reload')) {
     magic.prepend(
       `import { $$decline as _$decline } from ${JSON.stringify(runtime)};\n`,
     );
     magic.append(
       '\nif (import.meta.hot) {\n  _$decline("vite", import.meta.hot);\n  import.meta.hot.accept();\n}\n',
     );
-    return {
-      code: magic.toString(),
-      map: magic.generateMap({ hires: true, source: id, includeContent: true }),
-    };
+    return result(magic.toString());
   }
 
   const body = parsed.program.body as any[];
@@ -237,20 +227,22 @@ export function transformSolidRefresh(
 
   const hoisted: string[] = [];
   let registrations = 0;
-  const granular = /@refresh\s+granular/.test(code);
+  const granular =
+    hasRefreshDirective(comments, 'granular') || (options.granular ?? true);
   const location = (node: any) => {
     const before = code.slice(0, node.start);
     const lines = before.split('\n');
-    const filename = (
-      isAbsolute(id) ? relative(process.cwd(), id) : id
-    ).replaceAll('\\', '/');
-    return `${filename}:${lines.length}:${lines[lines.length - 1].length}`;
+    return createRefreshLocation(
+      id,
+      lines.length,
+      lines[lines.length - 1].length,
+    );
   };
   const registrationOptions = (node: any) => {
     const fields = [`location: ${JSON.stringify(location(node))}`];
     if (granular) {
       fields.push(
-        `signature: ${JSON.stringify(signature(code.slice(node.start, node.end)))}`,
+        `signature: ${JSON.stringify(createRefreshSignature(code.slice(node.start, node.end)))}`,
       );
       const dependencies = dependenciesOf(node);
       if (dependencies.length) {
@@ -263,17 +255,12 @@ export function transformSolidRefresh(
     node: any,
     statement: any,
     exportKind?: 'named' | 'default',
-    forcedName?: string,
-    registrationName?: string,
   ) => {
-    const name = node.id?.name || forcedName;
-    const eligible = forcedName
-      ? !node.async && !node.generator && (node.params?.length ?? 0) < 2
-      : name && isRefreshComponent(name, node);
-    if (!name || !eligible) return;
+    const name = node.id?.name;
+    if (!name || !isRefreshComponent(name, node)) return;
     const component = code.slice(node.start, node.end);
     hoisted.push(
-      `var ${name} = _$component(_$REGISTRY, ${JSON.stringify(registrationName || name)}, ${component}, ${registrationOptions(node)});`,
+      `var ${name} = _$component(_$REGISTRY, ${JSON.stringify(name)}, ${component}, ${registrationOptions(node)});`,
     );
     if (exportKind === 'named')
       magic.overwrite(statement.start, statement.end, `export { ${name} };`);
@@ -338,13 +325,7 @@ export function transformSolidRefresh(
       statement.type === 'ExportDefaultDeclaration' &&
       statement.declaration?.type === 'FunctionDeclaration'
     ) {
-      wrapFunction(
-        statement.declaration,
-        statement,
-        'default',
-        undefined,
-        undefined,
-      );
+      wrapFunction(statement.declaration, statement, 'default');
     }
   }
 
@@ -364,14 +345,6 @@ ${hoisted.join('\n')}
     magic.append(
       '\nif (import.meta.hot) {\n  _$refresh("vite", import.meta.hot, _$REGISTRY);\n  import.meta.hot.accept();\n}\n',
     );
-  } else {
-    return {
-      code,
-      map: magic.generateMap({ hires: true, source: id, includeContent: true }),
-    };
-  }
-  return {
-    code: magic.toString(),
-    map: magic.generateMap({ hires: true, source: id, includeContent: true }),
-  };
+  } else return result();
+  return result(magic.toString());
 }

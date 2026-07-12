@@ -1,6 +1,6 @@
 import type * as babel from '@babel/core';
 import * as t from '@babel/types';
-import { isComponentishName } from './checks';
+import { isComponentishName } from '../../shared/refresh';
 import { generateUniqueName } from './generate-unique-name';
 import { getDescriptiveName } from './get-descriptive-name';
 import { getRootStatementPath } from './get-root-statement-path';
