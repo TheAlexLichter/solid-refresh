@@ -41,4 +41,21 @@ export default [
     ],
     plugins: [nodeResolve(), typescript()],
   },
+  {
+    input: 'src/oxc/index.ts',
+    output: [
+      {
+        file: './dist/oxc.cjs',
+        format: 'cjs',
+        sourcemap: true,
+      },
+      {
+        file: './dist/oxc.mjs',
+        format: 'es',
+        sourcemap: true,
+      },
+    ],
+    external: ['magic-string', 'node:path', 'oxc-parser'],
+    plugins: [nodeResolve(), typescript()],
+  },
 ];

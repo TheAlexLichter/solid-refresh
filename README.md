@@ -29,6 +29,23 @@ This project aims to provide HMR for Solid for various bundlers. It comes with a
 
 `solid-refresh` is already built into [`vite-plugin-solid`](https://github.com/solidjs/vite-plugin-solid).
 
+### OXC
+
+Bundlers that lower JSX with OXC can instrument source files without Babel by
+using the `solid-refresh/oxc` transform before JSX lowering:
+
+```js
+import { transformSolidRefresh } from 'solid-refresh/oxc';
+
+const result = transformSolidRefresh(source, filename, {
+  runtime: 'solid-refresh',
+});
+```
+
+The transform supports JavaScript, TypeScript, JSX, and TSX source files along
+with the `skip`, `reload`, and `granular` refresh pragmas. It emits the same
+component and context registry protocol consumed by the existing runtime.
+
 ### Webpack & Rspack
 
 You can read the following guides first, respectively:

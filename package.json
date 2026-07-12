@@ -25,12 +25,21 @@
       "default": "./dist/babel.cjs",
       "types": "./dist/src/babel/index.d.ts"
     },
+    "./oxc": {
+      "import": "./dist/oxc.mjs",
+      "require": "./dist/oxc.cjs",
+      "default": "./dist/oxc.cjs",
+      "types": "./dist/src/oxc/index.d.ts"
+    },
     "./dist/*": "./dist/*"
   },
   "typesVersions": {
     "*": {
       "babel": [
         "./dist/src/babel/index.d.ts"
+      ],
+      "oxc": [
+        "./dist/src/oxc/index.d.ts"
       ]
     }
   },
@@ -70,6 +79,8 @@
   },
   "dependencies": {
     "@babel/generator": "^7.29.1",
-    "@babel/types": "^7.29.0"
+    "@babel/types": "^7.29.0",
+    "magic-string": "^0.30.21",
+    "oxc-parser": "0.139.0"
   }
 }
