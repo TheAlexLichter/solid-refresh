@@ -21,6 +21,70 @@ function parserLanguage(id: string): 'js' | 'jsx' | 'ts' | 'tsx' {
   return 'js';
 }
 
+function unwrapExpression(node: any): any {
+  if (
+    /^(ParenthesizedExpression|TSAsExpression|TSInstantiationExpression|TSNonNullExpression|TSSatisfiesExpression|TSTypeAssertion)$/.test(
+      node?.type,
+    )
+  ) {
+    return unwrapExpression(node.expression);
+  }
+  return node;
+}
+
+function programBindings(body: any[]): Set<string> {
+  const bindings = new Set<string>();
+  const bind = (pattern: any) => {
+    if (!pattern) return;
+    if (pattern.type === 'Identifier') bindings.add(pattern.name);
+    else if (pattern.type === 'RestElement') bind(pattern.argument);
+    else if (pattern.type === 'AssignmentPattern') bind(pattern.left);
+    else if (pattern.type === 'ArrayPattern') pattern.elements.forEach(bind);
+    else if (pattern.type === 'ObjectPattern') {
+      pattern.properties.forEach((property: any) =>
+        bind(
+          property.type === 'RestElement' ? property.argument : property.value,
+        ),
+      );
+    }
+  };
+  const visitDeclaration = (declaration: any) => {
+    if (declaration?.type === 'VariableDeclaration') {
+      declaration.declarations.forEach((item: any) => bind(item.id));
+    } else if (
+      declaration?.type === 'FunctionDeclaration' ||
+      declaration?.type === 'ClassDeclaration' ||
+      declaration?.type === 'TSEnumDeclaration' ||
+      declaration?.type === 'TSImportEqualsDeclaration' ||
+      declaration?.type === 'TSModuleDeclaration'
+    ) {
+      bind(declaration.id);
+    }
+  };
+
+  for (const statement of body) {
+    if (statement.type === 'ImportDeclaration') {
+      statement.specifiers.forEach((specifier: any) => bind(specifier.local));
+    } else if (
+      statement.type === 'ExportNamedDeclaration' ||
+      statement.type === 'ExportDefaultDeclaration'
+    ) {
+      visitDeclaration(statement.declaration);
+    } else {
+      visitDeclaration(statement);
+    }
+  }
+  return bindings;
+}
+
+function uniqueBinding(bindings: Set<string>, preferred: string): string {
+  let name = preferred;
+  let index = 2;
+  while (bindings.has(name)) name = `${preferred}${index++}`;
+  bindings.add(name);
+  return name;
+}
+
 function dependenciesOf(node: any): string[] {
   const bindingNodes = new WeakSet<object>();
   type Scope = { parent?: Scope; bindings: Set<string> };
@@ -150,6 +214,21 @@ function dependenciesOf(node: any): string[] {
       visit(current.body, catchScope, current, 'body');
       return;
     }
+    if (current.type === 'ForStatement') {
+      const loopScope: Scope = { parent: scope, bindings: new Set() };
+      visit(current.init, loopScope, current, 'init');
+      visit(current.test, loopScope, current, 'test');
+      visit(current.update, loopScope, current, 'update');
+      visit(current.body, loopScope, current, 'body');
+      return;
+    }
+    if (current.type === 'ForInStatement' || current.type === 'ForOfStatement') {
+      const loopScope: Scope = { parent: scope, bindings: new Set() };
+      visit(current.right, scope, current, 'right');
+      visit(current.left, loopScope, current, 'left');
+      visit(current.body, loopScope, current, 'body');
+      return;
+    }
     if (current.type === 'VariableDeclaration') {
       current.declarations.forEach((item: any) => bind(scope, item.id));
     }
@@ -194,21 +273,30 @@ export function transformSolidRefresh(
   }
 
   if (hasRefreshDirective(comments, 'reload')) {
-    magic.prepend(
-      `import { $$decline as _$decline } from ${JSON.stringify(runtime)};\n`,
-    );
+    const bindings = programBindings(parsed.program.body as any[]);
+    const decline = uniqueBinding(bindings, '_$decline');
+    const insertionPoint = parsed.program.hashbang?.end ?? 0;
+    const refreshImport = `import { $$decline as ${decline} } from ${JSON.stringify(runtime)};`;
+    if (insertionPoint) {
+      magic.appendLeft(insertionPoint, `\n${refreshImport}`);
+    } else magic.prepend(`${refreshImport}\n`);
     magic.append(
-      '\nif (import.meta.hot) {\n  _$decline("vite", import.meta.hot);\n  import.meta.hot.accept();\n}\n',
+      `\nif (import.meta.hot) {\n  ${decline}("vite", import.meta.hot);\n  import.meta.hot.accept();\n}\n`,
     );
     return result(magic.toString());
   }
 
   const body = parsed.program.body as any[];
+  const bindings = programBindings(body);
+  const componentBinding = uniqueBinding(bindings, '_$component');
+  const contextBinding = uniqueBinding(bindings, '_$context');
+  const refreshBinding = uniqueBinding(bindings, '_$refresh');
+  const registryBinding = uniqueBinding(bindings, '_$registry');
+  const registry = uniqueBinding(bindings, '_$REGISTRY');
   const createContextBindings = new Set<string>();
-  let insertionPoint = 0;
+  const insertionPoint = parsed.program.hashbang?.end ?? 0;
   for (const statement of body) {
     if (statement.type !== 'ImportDeclaration') continue;
-    insertionPoint = statement.end;
     if (
       statement.source.value !== 'solid-js' &&
       statement.source.value !== 'solid-js/web'
@@ -260,7 +348,7 @@ export function transformSolidRefresh(
     if (!name || !isRefreshComponent(name, node)) return;
     const component = code.slice(node.start, node.end);
     hoisted.push(
-      `var ${name} = _$component(_$REGISTRY, ${JSON.stringify(name)}, ${component}, ${registrationOptions(node)});`,
+      `var ${name} = ${componentBinding}(${registry}, ${JSON.stringify(name)}, ${component}, ${registrationOptions(node)});`,
     );
     if (exportKind === 'named')
       magic.overwrite(statement.start, statement.end, `export { ${name} };`);
@@ -279,27 +367,31 @@ export function transformSolidRefresh(
       if (declarator.id?.type !== 'Identifier' || !declarator.init) continue;
       const name = declarator.id.name;
       const init = declarator.init;
+      const unwrapped = unwrapExpression(init);
       if (
-        (init.type === 'ArrowFunctionExpression' ||
-          init.type === 'FunctionExpression') &&
-        isRefreshComponent(name, init)
+        (unwrapped.type === 'ArrowFunctionExpression' ||
+          unwrapped.type === 'FunctionExpression') &&
+        isRefreshComponent(name, unwrapped)
       ) {
         magic.appendLeft(
           init.start,
-          `_$component(_$REGISTRY, ${JSON.stringify(name)}, `,
+          `${componentBinding}(${registry}, ${JSON.stringify(name)}, `,
         );
-        magic.appendRight(init.end, `, ${registrationOptions(init)})`);
+        magic.appendRight(
+          init.end,
+          `, ${registrationOptions(unwrapped)})`,
+        );
         registrations++;
         continue;
       }
       if (
-        init.type === 'CallExpression' &&
-        init.callee.type === 'Identifier' &&
-        createContextBindings.has(init.callee.name)
+        unwrapped.type === 'CallExpression' &&
+        unwrapped.callee.type === 'Identifier' &&
+        createContextBindings.has(unwrapped.callee.name)
       ) {
         magic.appendLeft(
           init.start,
-          `_$context(_$REGISTRY, ${JSON.stringify(name)}, `,
+          `${contextBinding}(${registry}, ${JSON.stringify(name)}, `,
         );
         magic.appendRight(init.end, ')');
         registrations++;
@@ -333,17 +425,17 @@ export function transformSolidRefresh(
     magic.appendLeft(
       insertionPoint,
       `\nimport {
-  $$component as _$component,
-  $$context as _$context,
-  $$refresh as _$refresh,
-  $$registry as _$registry,
+  $$component as ${componentBinding},
+  $$context as ${contextBinding},
+  $$refresh as ${refreshBinding},
+  $$registry as ${registryBinding},
 } from ${JSON.stringify(runtime)};
-const _$REGISTRY = _$registry();
+const ${registry} = ${registryBinding}();
 ${hoisted.join('\n')}
 `,
     );
     magic.append(
-      '\nif (import.meta.hot) {\n  _$refresh("vite", import.meta.hot, _$REGISTRY);\n  import.meta.hot.accept();\n}\n',
+      `\nif (import.meta.hot) {\n  ${refreshBinding}("vite", import.meta.hot, ${registry});\n  import.meta.hot.accept();\n}\n`,
     );
   } else return result();
   return result(magic.toString());
