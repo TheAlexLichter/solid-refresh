@@ -697,8 +697,10 @@ export const Second = () => <span />;`,
         const ref = () => undefined;
         class Owner {
           static {
-            var ref;
-            <div ref={ref} />;
+            if (true) {
+              var ref;
+              <div ref={ref} />;
+            }
           }
         }
       `,
@@ -707,6 +709,22 @@ export const Second = () => <span />;`,
 
     expect(result).toMatch(/\bref = _arg\d*/);
     expectValid(result, '/src/StaticBlockRef.tsx');
+  });
+
+  it('assigns namespace var JSX refs that shadow outer const bindings', () => {
+    const result = transformSolidRefresh(
+      `
+        const ref = () => undefined;
+        namespace Local {
+          var ref;
+          export function view() { return <div ref={ref} />; }
+        }
+      `,
+      '/src/NamespaceVarRef.tsx',
+    ).code;
+
+    expect(result).toMatch(/\bref = _arg\d*/);
+    expectValid(result, '/src/NamespaceVarRef.tsx');
   });
 
   it('unwraps TypeScript expressions when extracting JSX refs', () => {

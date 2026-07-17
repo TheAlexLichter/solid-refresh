@@ -959,13 +959,13 @@ export function transformSolidRefresh(
       }
       return undefined;
     };
-    const functionHasVar = (fn: any, name: string) => {
+    const scopeHasVar = (scope: any, name: string) => {
       let found = false;
       const visit = (current: any) => {
         if (!current || typeof current !== 'object' || found) return;
         if (
-          current !== fn &&
-          /^(ArrowFunctionExpression|Function(Expression|Declaration)|Class(Expression|Declaration))$/.test(
+          current !== scope &&
+          /^(ArrowFunctionExpression|Function(Expression|Declaration)|Class(Expression|Declaration)|TSModuleDeclaration)$/.test(
             current.type,
           )
         ) {
@@ -989,7 +989,7 @@ export function transformSolidRefresh(
           else visit(value);
         }
       };
-      visit(fn.body);
+      visit(scope);
       return found;
     };
     const resolveSourceBinding = (
@@ -1006,14 +1006,16 @@ export function transformSolidRefresh(
           current.type === 'StaticBlock' ||
           current.type === 'TSModuleBlock'
         ) {
+          if (
+            (current.type === 'StaticBlock' ||
+              current.type === 'TSModuleBlock') &&
+            scopeHasVar(current, name)
+          ) {
+            return { kind: 'other', program: false };
+          }
           for (const statement of current.body) {
             const binding = declarationBinding(statement, name, false);
-            if (
-              binding &&
-              (statement.kind !== 'var' || current.type === 'StaticBlock')
-            ) {
-              return binding;
-            }
+            if (binding && statement.kind !== 'var') return binding;
           }
         } else if (
           current.type === 'ForStatement' ||
@@ -1050,7 +1052,7 @@ export function transformSolidRefresh(
             current.params?.some((parameter: any) =>
               patternHasName(parameter, name),
             ) ||
-            functionHasVar(current, name)
+            scopeHasVar(current, name)
           ) {
             return { kind: 'other', program: false };
           }
