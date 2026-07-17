@@ -39,12 +39,22 @@ import { transformSolidRefresh } from 'solid-refresh/oxc';
 
 const result = transformSolidRefresh(source, filename, {
   runtime: 'solid-refresh',
+  bundler: 'vite',
 });
 ```
 
 The transform supports JavaScript, TypeScript, JSX, and TSX source files along
 with the `skip`, `reload`, and `granular` refresh pragmas. It emits the same
-component and context registry protocol consumed by the existing runtime.
+component and context registry protocol consumed by the existing runtime. Set
+`bundler` to `vite`, `esm`, `webpack5`, `rspack-esm`, or `standard` to select
+the matching HMR API and runtime protocol (`vite` is the default). Top-level
+`render` and `hydrate` calls are disposed automatically; set `fixRender: false`
+to disable that behavior. JSX is split into refreshable templates by default;
+set `jsx: false` to leave it untouched.
+
+The OXC entry relies on the optional `oxc-parser` package and requires Node.js
+`^20.19.0 || >=22.12.0`. The runtime and Babel entries do not load that parser
+and remain installable on older supported Node.js versions.
 
 ### Webpack & Rspack
 

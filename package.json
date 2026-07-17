@@ -80,7 +80,9 @@
   "dependencies": {
     "@babel/generator": "^7.29.1",
     "@babel/types": "^7.29.0",
-    "magic-string": "^0.30.21",
+    "magic-string": "^0.30.21"
+  },
+  "optionalDependencies": {
     "oxc-parser": "0.139.0"
   }
 }

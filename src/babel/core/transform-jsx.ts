@@ -188,7 +188,7 @@ function convertJSXOpeningToExpression(
   );
 }
 
-const COMPONENT_PATTERN = /^[A-Z_]/;
+const COMPONENT_PATTERN = /^[A-Z_$]/;
 
 function extractJSXExpressionsFromJSXElement(
   state: JSXState,

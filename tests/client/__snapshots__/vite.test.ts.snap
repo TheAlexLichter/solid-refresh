@@ -1,9 +1,27 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`vite (client, non-hydratable) > Context API > should not support VariableDeclaration that is not top-level > OXC transform 1`] = `
+"import { createContext } from 'solid-js';
+if (someCond) {
+  const Example = createContext();
+}"
+`;
+
 exports[`vite (client, non-hydratable) > Context API > should not support VariableDeclaration that is not top-level 1`] = `
 "import { createContext } from 'solid-js';
 if (someCond) {
   const Example = createContext();
+}"
+`;
+
+exports[`vite (client, non-hydratable) > Context API > should support ExportNamedDeclaration > OXC transform 1`] = `
+"import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { createContext } from 'solid-js';
+const _$REGISTRY = _$registry();
+export const Example = _$context(_$REGISTRY, "Example", createContext());
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -20,6 +38,17 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > Context API > should support top-level VariableDeclaration > OXC transform 1`] = `
+"import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { createContext } from 'solid-js';
+const _$REGISTRY = _$registry();
+const Example = _$context(_$REGISTRY, "Example", createContext());
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > Context API > should support top-level VariableDeclaration 1`] = `
 "import { $$context as _$$context } from "solid-refresh";
 import { $$refresh as _$$refresh } from "solid-refresh";
@@ -30,6 +59,18 @@ const Example = _$$context(_REGISTRY, "Example", createContext());
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should skip ExportDefaultDeclaration w/ FunctionExpression with @refresh reload > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh reload
+export default function Foo() {
+  return _tmpl$();
+}
+if (import.meta.hot) {
+  import.meta.hot.accept(() => import.meta.hot.invalidate());
 }"
 `;
 
@@ -45,12 +86,40 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should skip ExportDefaultDeclaration w/ FunctionExpression with @refresh skip > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh skip
+export default function Foo() {
+  return _tmpl$();
+}"
+`;
+
 exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should skip ExportDefaultDeclaration w/ FunctionExpression with @refresh skip 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
 // @refresh skip
 export default function Foo() {
   return _tmpl$();
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should skip ExportDefaultDeclaration w/ FunctionExpression with invalid Component name > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const JSX_foo_1 = _$component(_$REGISTRY, "JSX_foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+export default function foo() {
+  return /*@refresh jsx-skip*/_$createComponent(JSX_foo_1, {});
+}
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -75,6 +144,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should skip ExportDefaultDeclaration w/ FunctionExpression with valid Component name and >1 params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+export default function Foo(a, b) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should skip ExportDefaultDeclaration w/ FunctionExpression with valid Component name and >1 params 1`] = `
 "import { template as _$template } from "solid-js/web";
 import { createComponent as _$createComponent } from "solid-js/web";
@@ -93,6 +181,159 @@ export default function Foo(a, b) {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should transform ExportDefaultDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo(props) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:21",
+  signature: "44075f4b"
+});
+export default Foo;
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should transform ExportDefaultDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 2`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:21",
+  signature: "e847f7ff"
+});
+export default Foo;
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should transform ExportDefaultDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 3`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { insert as _$insert } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  _$insert(_el$, () => _props.v0);
+  return _el$;
+})(), {
+  location: "example.jsx:4:15",
+  signature: "ae0f2a31"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    v0: example
+  });
+}, {
+  location: "example.jsx:3:21",
+  signature: "a90af303",
+  dependencies: () => ({
+    example
+  })
+});
+const example = 'Foo';
+export default Foo;
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should transform ExportDefaultDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 4`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {
+  children: "Foo"
+}), {
+  location: "example.jsx:4:15",
+  signature: "23a9c5eb"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    get v0() {
+      return Example.Provider;
+    }
+  });
+}, {
+  location: "example.jsx:3:21",
+  signature: "cdea03e3",
+  dependencies: () => ({
+    Example
+  })
+});
+const Example = createContext();
+export default Foo;
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportDefaultDeclaration w/ FunctionExpression > should transform ExportDefaultDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 5`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>bar\`),
+  _tmpl$2 = /*#__PURE__*/_$template(\`<div>foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Bar_1 = _$component(_$REGISTRY, "Bar_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "61dd3182"
+});
+var Bar = _$component(_$REGISTRY, "Bar", function Bar() {
+  return /*@refresh jsx-skip*/_$createComponent(Bar_1, {});
+}, {
+  location: "example.jsx:2:6",
+  signature: "c4bd94b5"
+});
+const Foo_1_1 = _$component(_$REGISTRY, "Foo_1_1", _props3 => /*@refresh jsx-skip*/_tmpl$2(), {
+  location: "example.jsx:8:12",
+  signature: "241c14a4"
+});
+const Foo_1_2 = _$component(_$REGISTRY, "Foo_1_2", _props4 => /*@refresh jsx-skip*/_$createComponent(Bar, {}), {
+  location: "example.jsx:9:12",
+  signature: "61d9a109"
+});
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props2 => /*@refresh jsx-skip*/[/*@refresh jsx-skip*/_$createComponent(Foo_1_1, {}), /*@refresh jsx-skip*/_$createComponent(Foo_1_2, {})], {
+  location: "example.jsx:7:10",
+  signature: "d7551ca7"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:5:21",
+  signature: "38030b8d"
+});
+export default Foo;
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -259,6 +500,18 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with @refresh reload > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh reload
+export function Foo() {
+  return _tmpl$();
+}
+if (import.meta.hot) {
+  import.meta.hot.accept(() => import.meta.hot.invalidate());
+}"
+`;
+
 exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with @refresh reload 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
@@ -271,12 +524,44 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with @refresh skip > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh skip
+export function Foo() {
+  return _tmpl$();
+}"
+`;
+
 exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with @refresh skip 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
 // @refresh skip
 export function Foo() {
   return _tmpl$();
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with invalid Component name > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:13",
+  signature: "e847f7ff"
+});
+export { Foo };
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -305,6 +590,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with valid Component name and >1 params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+export function Foo(a, b) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should skip ExportNamedDeclaration w/ FunctionExpression with valid Component name and >1 params 1`] = `
 "import { template as _$template } from "solid-js/web";
 import { createComponent as _$createComponent } from "solid-js/web";
@@ -323,6 +627,160 @@ export function Foo(a, b) {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should transform ExportNamedDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo(props) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:13",
+  signature: "44075f4b"
+});
+export { Foo };
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should transform ExportNamedDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 2`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:13",
+  signature: "e847f7ff"
+});
+export { Foo };
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should transform ExportNamedDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 3`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { insert as _$insert } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  _$insert(_el$, () => _props.v0);
+  return _el$;
+})(), {
+  location: "example.jsx:4:15",
+  signature: "ae0f2a31"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    v0: example
+  });
+}, {
+  location: "example.jsx:3:13",
+  signature: "a90af303",
+  dependencies: () => ({
+    example
+  })
+});
+const example = 'Foo';
+export { Foo };
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should transform ExportNamedDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 4`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {
+  children: "Foo"
+}), {
+  location: "example.jsx:4:15",
+  signature: "23a9c5eb"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    get v0() {
+      return Example.Provider;
+    }
+  });
+}, {
+  location: "example.jsx:3:13",
+  signature: "cdea03e3",
+  dependencies: () => ({
+    Example
+  })
+});
+const Example = createContext();
+export { Foo };
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > ExportNamedDeclaration w/ FunctionExpression > should transform ExportNamedDeclaration w/ FunctionExpression with valid Component name and params > OXC transform 5`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>bar\`),
+  _tmpl$2 = /*#__PURE__*/_$template(\`<div>foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Bar_1 = _$component(_$REGISTRY, "Bar_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "61dd3182"
+});
+var Bar = _$component(_$REGISTRY, "Bar", function Bar() {
+  return /*@refresh jsx-skip*/_$createComponent(Bar_1, {});
+}, {
+  location: "example.jsx:2:13",
+  signature: "c4bd94b5"
+});
+const Foo_1_1 = _$component(_$REGISTRY, "Foo_1_1", _props3 => /*@refresh jsx-skip*/_tmpl$2(), {
+  location: "example.jsx:8:12",
+  signature: "241c14a4"
+});
+const Foo_1_2 = _$component(_$REGISTRY, "Foo_1_2", _props4 => /*@refresh jsx-skip*/_$createComponent(Bar, {}), {
+  location: "example.jsx:9:12",
+  signature: "61d9a109"
+});
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props2 => /*@refresh jsx-skip*/[/*@refresh jsx-skip*/_$createComponent(Foo_1_1, {}), /*@refresh jsx-skip*/_$createComponent(Foo_1_2, {})], {
+  location: "example.jsx:7:10",
+  signature: "d7551ca7"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:5:13",
+  signature: "38030b8d"
+});
+export { Bar };
+export { Foo };
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -490,6 +948,18 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with @refresh reload > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh reload
+function Foo() {
+  return _tmpl$();
+}
+if (import.meta.hot) {
+  import.meta.hot.accept(() => import.meta.hot.invalidate());
+}"
+`;
+
 exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with @refresh reload 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
@@ -502,12 +972,40 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with @refresh skip > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh skip
+function Foo() {
+  return _tmpl$();
+}"
+`;
+
 exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with @refresh skip 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
 // @refresh skip
 function Foo() {
   return _tmpl$();
+}"
+`;
+
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with invalid Component name > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const JSX_foo_1 = _$component(_$REGISTRY, "JSX_foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+function foo() {
+  return /*@refresh jsx-skip*/_$createComponent(JSX_foo_1, {});
+}
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -532,6 +1030,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with valid Component name and >1 params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+function Foo(a, b) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > FunctionDeclaration > should skip FunctionDeclaration with valid Component name and >1 params 1`] = `
 "import { template as _$template } from "solid-js/web";
 import { createComponent as _$createComponent } from "solid-js/web";
@@ -550,6 +1067,154 @@ function Foo(a, b) {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should transform FunctionDeclaration with valid Component name and params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo(props) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:6",
+  signature: "44075f4b"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should transform FunctionDeclaration with valid Component name and params > OXC transform 2`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "4b145a58"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:6",
+  signature: "e847f7ff"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should transform FunctionDeclaration with valid Component name and params > OXC transform 3`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { insert as _$insert } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  _$insert(_el$, () => _props.v0);
+  return _el$;
+})(), {
+  location: "example.jsx:4:15",
+  signature: "ae0f2a31"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    v0: example
+  });
+}, {
+  location: "example.jsx:3:6",
+  signature: "a90af303",
+  dependencies: () => ({
+    example
+  })
+});
+const example = 'Foo';
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should transform FunctionDeclaration with valid Component name and params > OXC transform 4`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {
+  children: "Foo"
+}), {
+  location: "example.jsx:4:15",
+  signature: "23a9c5eb"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    get v0() {
+      return Example.Provider;
+    }
+  });
+}, {
+  location: "example.jsx:3:6",
+  signature: "cdea03e3",
+  dependencies: () => ({
+    Example
+  })
+});
+const Example = createContext();
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > FunctionDeclaration > should transform FunctionDeclaration with valid Component name and params > OXC transform 5`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>bar\`),
+  _tmpl$2 = /*#__PURE__*/_$template(\`<div>foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Bar_1 = _$component(_$REGISTRY, "Bar_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:15",
+  signature: "61dd3182"
+});
+var Bar = _$component(_$REGISTRY, "Bar", function Bar() {
+  return /*@refresh jsx-skip*/_$createComponent(Bar_1, {});
+}, {
+  location: "example.jsx:2:6",
+  signature: "c4bd94b5"
+});
+const Foo_1_1 = _$component(_$REGISTRY, "Foo_1_1", _props3 => /*@refresh jsx-skip*/_tmpl$2(), {
+  location: "example.jsx:8:12",
+  signature: "241c14a4"
+});
+const Foo_1_2 = _$component(_$REGISTRY, "Foo_1_2", _props4 => /*@refresh jsx-skip*/_$createComponent(Bar, {}), {
+  location: "example.jsx:9:12",
+  signature: "61d9a109"
+});
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props2 => /*@refresh jsx-skip*/[/*@refresh jsx-skip*/_$createComponent(Foo_1_1, {}), /*@refresh jsx-skip*/_$createComponent(Foo_1_2, {})], {
+  location: "example.jsx:7:10",
+  signature: "d7551ca7"
+});
+var Foo = _$component(_$REGISTRY, "Foo", function Foo() {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:5:6",
+  signature: "38030b8d"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -711,6 +1376,18 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with @refresh reload > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh reload
+const Foo = () => {
+  return _tmpl$();
+};
+if (import.meta.hot) {
+  import.meta.hot.accept(() => import.meta.hot.invalidate());
+}"
+`;
+
 exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with @refresh reload 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
@@ -723,6 +1400,15 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with @refresh skip > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh skip
+const Foo = () => {
+  return _tmpl$();
+};"
+`;
+
 exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with @refresh skip 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
@@ -730,6 +1416,25 @@ var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
 const Foo = () => {
   return _tmpl$();
 };"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with invalid Component name > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const JSX_foo_1 = _$component(_$REGISTRY, "JSX_foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const foo = () => {
+  return /*@refresh jsx-skip*/_$createComponent(JSX_foo_1, {});
+};
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
 `;
 
 exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with invalid Component name 1`] = `
@@ -753,6 +1458,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with valid Component name and >1 params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const Foo = (a, b) => {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+};
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should skip VariableDeclarator w/ ArrowFunctionExpression with valid Component name and >1 params 1`] = `
 "import { template as _$template } from "solid-js/web";
 import { createComponent as _$createComponent } from "solid-js/web";
@@ -771,6 +1495,154 @@ const Foo = (a, b) => {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should transform VariableDeclarator w/ ArrowFunctionExpression with valid Component name and params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const Foo = _$component(_$REGISTRY, "Foo", props => {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:20",
+  signature: "366e30cc"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should transform VariableDeclarator w/ ArrowFunctionExpression with valid Component name and params > OXC transform 2`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const Foo = _$component(_$REGISTRY, "Foo", () => {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:20",
+  signature: "89c27b5c"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should transform VariableDeclarator w/ ArrowFunctionExpression with valid Component name and params > OXC transform 3`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { insert as _$insert } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const example = 'Foo';
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  _$insert(_el$, () => _props.v0);
+  return _el$;
+})(), {
+  location: "example.jsx:4:17",
+  signature: "ae0f2a31"
+});
+const Foo = _$component(_$REGISTRY, "Foo", () => {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    v0: example
+  });
+}, {
+  location: "example.jsx:3:20",
+  signature: "fc179fab",
+  dependencies: () => ({
+    example
+  })
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should transform VariableDeclarator w/ ArrowFunctionExpression with valid Component name and params > OXC transform 4`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const Example = createContext();
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {
+  children: "Foo"
+}), {
+  location: "example.jsx:4:17",
+  signature: "23a9c5eb"
+});
+const Foo = _$component(_$REGISTRY, "Foo", () => {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    get v0() {
+      return Example.Provider;
+    }
+  });
+}, {
+  location: "example.jsx:3:20",
+  signature: "bd3b6ef7",
+  dependencies: () => ({
+    Example
+  })
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > ArrowFunctionExpression > should transform VariableDeclarator w/ ArrowFunctionExpression with valid Component name and params > OXC transform 5`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>bar\`),
+  _tmpl$2 = /*#__PURE__*/_$template(\`<div>foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Bar_1 = _$component(_$REGISTRY, "Bar_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "61dd3182"
+});
+const Bar = _$component(_$REGISTRY, "Bar", () => {
+  return /*@refresh jsx-skip*/_$createComponent(Bar_1, {});
+}, {
+  location: "example.jsx:2:20",
+  signature: "c01b8ea1"
+});
+const Foo_1_1 = _$component(_$REGISTRY, "Foo_1_1", _props3 => /*@refresh jsx-skip*/_tmpl$2(), {
+  location: "example.jsx:8:14",
+  signature: "241c14a4"
+});
+const Foo_1_2 = _$component(_$REGISTRY, "Foo_1_2", _props4 => /*@refresh jsx-skip*/_$createComponent(Bar, {}), {
+  location: "example.jsx:9:14",
+  signature: "61d9a109"
+});
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props2 => /*@refresh jsx-skip*/[/*@refresh jsx-skip*/_$createComponent(Foo_1_1, {}), /*@refresh jsx-skip*/_$createComponent(Foo_1_2, {})], {
+  location: "example.jsx:7:12",
+  signature: "7cdc4c55"
+});
+const Foo = _$component(_$REGISTRY, "Foo", () => {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:5:20",
+  signature: "2cf1b622"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -932,6 +1804,18 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with @refresh reload > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh reload
+const Foo = function () {
+  return _tmpl$();
+};
+if (import.meta.hot) {
+  import.meta.hot.accept(() => import.meta.hot.invalidate());
+}"
+`;
+
 exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with @refresh reload 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
@@ -944,6 +1828,15 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with @refresh skip > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+// @refresh skip
+const Foo = function () {
+  return _tmpl$();
+};"
+`;
+
 exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with @refresh skip 1`] = `
 "import { template as _$template } from "solid-js/web";
 var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
@@ -951,6 +1844,25 @@ var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
 const Foo = function () {
   return _tmpl$();
 };"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with invalid Component name > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const JSX_foo_1 = _$component(_$REGISTRY, "JSX_foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const foo = function () {
+  return /*@refresh jsx-skip*/_$createComponent(JSX_foo_1, {});
+};
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
 `;
 
 exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with invalid Component name 1`] = `
@@ -974,6 +1886,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with valid Component name and >1 params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const Foo = function (a, b) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+};
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should skip VariableDeclarator w/ FunctionExpression with valid Component name and >1 params 1`] = `
 "import { template as _$template } from "solid-js/web";
 import { createComponent as _$createComponent } from "solid-js/web";
@@ -992,6 +1923,154 @@ const Foo = function (a, b) {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should transform VariableDeclarator w/ FunctionExpression with valid Component name and params > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const Foo = _$component(_$REGISTRY, "Foo", function (props) {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:20",
+  signature: "45f22841"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should transform VariableDeclarator w/ FunctionExpression with valid Component name and params > OXC transform 2`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>Foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "4b145a58"
+});
+const Foo = _$component(_$REGISTRY, "Foo", function () {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:2:20",
+  signature: "745b4236"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should transform VariableDeclarator w/ FunctionExpression with valid Component name and params > OXC transform 3`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { insert as _$insert } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<h1>\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const example = 'Foo';
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  _$insert(_el$, () => _props.v0);
+  return _el$;
+})(), {
+  location: "example.jsx:4:17",
+  signature: "ae0f2a31"
+});
+const Foo = _$component(_$REGISTRY, "Foo", function () {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    v0: example
+  });
+}, {
+  location: "example.jsx:3:20",
+  signature: "b434a7a0",
+  dependencies: () => ({
+    example
+  })
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should transform VariableDeclarator w/ FunctionExpression with valid Component name and params > OXC transform 4`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const Example = createContext();
+const _$REGISTRY = _$registry();
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {
+  children: "Foo"
+}), {
+  location: "example.jsx:4:17",
+  signature: "23a9c5eb"
+});
+const Foo = _$component(_$REGISTRY, "Foo", function () {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {
+    get v0() {
+      return Example.Provider;
+    }
+  });
+}, {
+  location: "example.jsx:3:20",
+  signature: "1378ded4",
+  dependencies: () => ({
+    Example
+  })
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > VariableDeclarator > FunctionExpression > should transform VariableDeclarator w/ FunctionExpression with valid Component name and params > OXC transform 5`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>bar\`),
+  _tmpl$2 = /*#__PURE__*/_$template(\`<div>foo\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Bar_1 = _$component(_$REGISTRY, "Bar_1", _props => /*@refresh jsx-skip*/_tmpl$(), {
+  location: "example.jsx:3:17",
+  signature: "61dd3182"
+});
+const Bar = _$component(_$REGISTRY, "Bar", function () {
+  return /*@refresh jsx-skip*/_$createComponent(Bar_1, {});
+}, {
+  location: "example.jsx:2:20",
+  signature: "ff577ba"
+});
+const Foo_1_1 = _$component(_$REGISTRY, "Foo_1_1", _props3 => /*@refresh jsx-skip*/_tmpl$2(), {
+  location: "example.jsx:8:14",
+  signature: "241c14a4"
+});
+const Foo_1_2 = _$component(_$REGISTRY, "Foo_1_2", _props4 => /*@refresh jsx-skip*/_$createComponent(Bar, {}), {
+  location: "example.jsx:9:14",
+  signature: "61d9a109"
+});
+const Foo_1 = _$component(_$REGISTRY, "Foo_1", _props2 => /*@refresh jsx-skip*/[/*@refresh jsx-skip*/_$createComponent(Foo_1_1, {}), /*@refresh jsx-skip*/_$createComponent(Foo_1_2, {})], {
+  location: "example.jsx:7:12",
+  signature: "7cdc4c55"
+});
+const Foo = _$component(_$REGISTRY, "Foo", function () {
+  return /*@refresh jsx-skip*/_$createComponent(Foo_1, {});
+}, {
+  location: "example.jsx:5:20",
+  signature: "d7080d7d"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -1153,6 +2232,37 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > fix build > refs > should work with a function > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { use as _$use } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>Comp\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Comp_1 = _$component(_$REGISTRY, "Comp_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  var _ref$ = _props.v0;
+  typeof _ref$ === "function" ? _$use(_ref$, _el$) : _props.v0 = _el$;
+  return _el$;
+})(), {
+  location: "example.jsx:4:19",
+  signature: "6f76290"
+});
+const Comp = _$component(_$REGISTRY, "Comp", () => {
+  let el;
+  return /*@refresh jsx-skip*/_$createComponent(Comp_1, {
+    v0: _el => el = _el
+  });
+}, {
+  location: "example.jsx:2:23",
+  signature: "2bfffec6"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > fix build > refs > should work with a function 1`] = `
 "import { template as _$template } from "solid-js/web";
 import { createComponent as _$createComponent } from "solid-js/web";
@@ -1183,6 +2293,43 @@ const Comp = _$$component(_REGISTRY, "Comp", () => {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > fix build > refs > should work with a mutable variable > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { use as _$use } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>Comp\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+const _$REGISTRY = _$registry();
+const Comp_1 = _$component(_$REGISTRY, "Comp_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  var _ref$ = _props.v0;
+  typeof _ref$ === "function" ? _$use(_ref$, _el$) : _props.v0 = _el$;
+  return _el$;
+})(), {
+  location: "example.jsx:4:19",
+  signature: "6f76290"
+});
+const Comp = _$component(_$REGISTRY, "Comp", () => {
+  let el;
+  return /*@refresh jsx-skip*/_$createComponent(Comp_1, {
+    v0: _arg => {
+      if (typeof el === "function") {
+        el(_arg);
+      } else {
+        el = _arg;
+      }
+    }
+  });
+}, {
+  location: "example.jsx:2:23",
+  signature: "6f5cfa81"
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -1222,6 +2369,45 @@ const Comp = _$$component(_REGISTRY, "Comp", () => {
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > fix build > signals as refs > should work > OXC transform 1`] = `
+"import { template as _$template } from "solid-js/web";
+import { createComponent as _$createComponent } from "solid-js/web";
+import { use as _$use } from "solid-js/web";
+var _tmpl$ = /*#__PURE__*/_$template(\`<div>Comp\`);
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { createSignal } from 'solid-js';
+const _$REGISTRY = _$registry();
+const Comp_1 = _$component(_$REGISTRY, "Comp_1", _props => /*@refresh jsx-skip*/(() => {
+  var _el$ = _tmpl$();
+  var _ref$ = _props.v0;
+  typeof _ref$ === "function" ? _$use(_ref$, _el$) : _props.v0 = _el$;
+  return _el$;
+})(), {
+  location: "example.jsx:6:19",
+  signature: "6f76290"
+});
+const Comp = _$component(_$REGISTRY, "Comp", () => {
+  const [el, setEl] = createSignal();
+  return /*@refresh jsx-skip*/_$createComponent(Comp_1, {
+    v0: _arg => {
+      if (typeof setEl === "function") {
+        setEl(_arg);
+      }
+    }
+  });
+}, {
+  location: "example.jsx:4:23",
+  signature: "c653a26a",
+  dependencies: () => ({
+    createSignal
+  })
+});
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -1266,6 +2452,19 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > fix render > @refresh reload > should work > OXC transform 1`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+// @refresh reload
+import { render } from 'solid-js/web';
+if (root) {
+  const _$cleanup = render(() => _$createComponent(App, {}), root);
+  if (import.meta.hot) import.meta.hot.dispose(_$cleanup);
+}
+if (import.meta.hot) {
+  import.meta.hot.accept(() => import.meta.hot.invalidate());
+}"
+`;
+
 exports[`vite (client, non-hydratable) > fix render > @refresh reload > should work 1`] = `
 "import { createComponent as _$createComponent } from "solid-js/web";
 // @refresh reload
@@ -1276,6 +2475,25 @@ if (root) {
 }
 if (import.meta.hot) {
   import.meta.hot.accept(() => import.meta.hot.invalidate());
+}"
+`;
+
+exports[`vite (client, non-hydratable) > fix render > import specifiers > should work with ImportNamespaceSpecifier > OXC transform 1`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import * as solidWeb from 'solid-js/web';
+const _$REGISTRY = _$registry();
+const JSX_template_1 = _$component(_$REGISTRY, "JSX_template_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {}), {
+  location: "example.jsx:4:32",
+  signature: "1fdef89b"
+});
+const _$cleanup = solidWeb.render(() => /*@refresh jsx-skip*/_$createComponent(JSX_template_1, {
+  v0: App
+}), root);
+if (import.meta.hot) import.meta.hot.dispose(_$cleanup);
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -1300,6 +2518,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > fix render > import specifiers > should work with ImportSpecifier + Identifier > OXC transform 1`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { render } from 'solid-js/web';
+const _$REGISTRY = _$registry();
+const JSX_template_1 = _$component(_$REGISTRY, "JSX_template_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {}), {
+  location: "example.jsx:4:23",
+  signature: "1fdef89b"
+});
+const _$cleanup = render(() => /*@refresh jsx-skip*/_$createComponent(JSX_template_1, {
+  v0: App
+}), root);
+if (import.meta.hot) import.meta.hot.dispose(_$cleanup);
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > fix render > import specifiers > should work with ImportSpecifier + Identifier 1`] = `
 "import { createComponent as _$createComponent } from "solid-js/web";
 import { $$component as _$$component } from "solid-refresh";
@@ -1318,6 +2555,25 @@ if (import.meta.hot) import.meta.hot.dispose(_cleanup);
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > fix render > import specifiers > should work with ImportSpecifier + aliased Identifier > OXC transform 1`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { render as Render } from 'solid-js/web';
+const _$REGISTRY = _$registry();
+const JSX_template_1 = _$component(_$REGISTRY, "JSX_template_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {}), {
+  location: "example.jsx:4:23",
+  signature: "1fdef89b"
+});
+const _$cleanup = Render(() => /*@refresh jsx-skip*/_$createComponent(JSX_template_1, {
+  v0: App
+}), root);
+if (import.meta.hot) import.meta.hot.dispose(_$cleanup);
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
@@ -1342,6 +2598,25 @@ if (import.meta.hot) {
 }"
 `;
 
+exports[`vite (client, non-hydratable) > fix render > import specifiers > should work with ImportSpecifier + aliased Identifier from StringLiteral > OXC transform 1`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { 'render' as Render } from 'solid-js/web';
+const _$REGISTRY = _$registry();
+const JSX_template_1 = _$component(_$REGISTRY, "JSX_template_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {}), {
+  location: "example.jsx:4:23",
+  signature: "1fdef89b"
+});
+const _$cleanup = Render(() => /*@refresh jsx-skip*/_$createComponent(JSX_template_1, {
+  v0: App
+}), root);
+if (import.meta.hot) import.meta.hot.dispose(_$cleanup);
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
+}"
+`;
+
 exports[`vite (client, non-hydratable) > fix render > import specifiers > should work with ImportSpecifier + aliased Identifier from StringLiteral 1`] = `
 "import { createComponent as _$createComponent } from "solid-js/web";
 import { $$component as _$$component } from "solid-refresh";
@@ -1360,6 +2635,27 @@ if (import.meta.hot) import.meta.hot.dispose(_cleanup);
 if (import.meta.hot) {
   import.meta.hot.accept();
   _$$refresh("vite", import.meta.hot, _REGISTRY);
+}"
+`;
+
+exports[`vite (client, non-hydratable) > fix render > top-level statements > should work with IfStatement > OXC transform 1`] = `
+"import { createComponent as _$createComponent } from "solid-js/web";
+import { $$component as _$component, $$context as _$context, $$refresh as _$refresh, $$registry as _$registry } from "solid-refresh";
+import { render } from 'solid-js/web';
+const _$REGISTRY = _$registry();
+const JSX_template_1 = _$component(_$REGISTRY, "JSX_template_1", _props => /*@refresh jsx-skip*/_$createComponent(_props.v0, {}), {
+  location: "example.jsx:5:25",
+  signature: "1fdef89b"
+});
+if (root) {
+  const _$cleanup = render(() => /*@refresh jsx-skip*/_$createComponent(JSX_template_1, {
+    v0: App
+  }), root);
+  if (import.meta.hot) import.meta.hot.dispose(_$cleanup);
+}
+if (import.meta.hot) {
+  import.meta.hot.accept();
+  _$refresh("vite", import.meta.hot, _$REGISTRY);
 }"
 `;
 
